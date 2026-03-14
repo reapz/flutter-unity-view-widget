@@ -1,10 +1,10 @@
 package com.xraph.plugin.flutter_unity_widget
 
-import android.annotation.SuppressLint
+import android.os.Build
 import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
-import com.xraph.plugin.flutter_unity_widget.UnityPlayerUtils
+import android.view.WindowInsets
 import android.content.Context
 import android.content.res.Configuration
 import android.widget.FrameLayout
@@ -20,6 +20,17 @@ public class CustomFrameLayout : FrameLayout  {
 
     companion object {
         internal const val LOG_TAG = "CustomUnityFrameLayout"
+    }
+
+    // Flutter's platform view container is already correctly sized — Unity's views
+    // must not apply the main display's system insets (status bar, nav bar) again.
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsets.CONSUMED
+        } else {
+            @Suppress("DEPRECATION")
+            insets.consumeSystemWindowInsets()
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration?) {
